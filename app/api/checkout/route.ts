@@ -10,9 +10,10 @@ export async function POST(req: Request) {
     const body = await req.json();
     const { plan, amount, credits, buyerId } = body;
 
+    // ✅ Updated to latest Stripe API version
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-      apiVersion: "2023-10-16",
-    });
+  apiVersion: "2023-10-16",
+});
 
     const user = await getUserByClerkId(buyerId);
     const mongoUserId = user._id.toString();

@@ -1,6 +1,7 @@
-import { Document, Schema, model, models } from "mongoose";
+import { Document, Schema, model, models, Types } from "mongoose";
 
-export interface IImage extends Document {
+// Input data interface for creating/updating images (no Mongoose document props)
+export interface IImageInput {
   title: string;
   transformationType: string;
   publicId: string;
@@ -13,6 +14,11 @@ export interface IImage extends Document {
   color?: string;
   prompt?: string;
   tags?: string[];
+}
+
+// Full Mongoose document interface extending input + Document props
+export interface IImage extends IImageInput, Document {
+  _id: Types.ObjectId;
   author: Schema.Types.ObjectId | {
     _id: string;
     firstName: string;

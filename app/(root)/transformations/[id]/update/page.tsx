@@ -7,9 +7,21 @@ import { transformationTypes } from "@/constants";
 import { getUserById } from "@/lib/actions/user.actions";
 import { getImageById } from "@/lib/actions/image.actions";
 
-const Page = async ({ params: { id } }: SearchParamProps) => {
-  // ✅ Get Clerk userId
-  const { userId } = auth();
+// ✅ Fixed interface for Next.js 15.3.4
+interface PageProps {
+  params: Promise<{ id: string }>;
+}
+
+// ✅ Add missing TransformationTypeKey import or define it
+type TransformationTypeKey = keyof typeof transformationTypes;
+
+const Page = async ({ params }: PageProps) => {
+  // ✅ Await params since it's a Promise in Next.js 15+
+  const resolvedParams = await params;
+  const { id } = resolvedParams;
+
+  // ✅ Get Clerk userId with await
+  const { userId } = await auth();
   if (!userId) redirect("/sign-in");
 
   // ✅ Fetch user and image data

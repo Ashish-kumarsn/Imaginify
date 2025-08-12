@@ -7,12 +7,15 @@ import Header from "@/components/shared/Header";
 import { getUserImages } from "@/lib/actions/image.actions";
 import { getUserById } from "@/lib/actions/user.actions";
 
+// ✅ Fixed interface for Next.js 15.3.4
 interface SearchParamProps {
-  searchParams: Record<string, string | string[] | undefined>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 const Profile = async ({ searchParams }: SearchParamProps) => {
-  const rawPage = searchParams?.page;
+  // ✅ Await searchParams since it's a Promise in Next.js 15+
+  const resolvedSearchParams = await searchParams;
+  const rawPage = resolvedSearchParams?.page;
   const page = typeof rawPage === "string" ? Number(rawPage) : 1;
 
   // Ensure user is logged in

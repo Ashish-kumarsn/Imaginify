@@ -2,26 +2,27 @@ import { Collection } from "@/components/shared/Collection";
 import { navLinks } from "@/constants";
 import { getUserImages } from "@/lib/actions/image.actions";
 import { getUserById } from "@/lib/actions/user.actions";
-import { auth } from "@clerk/nextjs/server"; // ✅ Correct import for latest Clerk
+import { auth } from "@clerk/nextjs/server";
 
-// ✅ Fixed type for Next.js 15 App Router
+// ✅ Fixed type for Next.js 15.3.4 App Router
 interface PageProps {
   params?: Promise<any>;
-  searchParams?: { [key: string]: string | string[] | undefined };
+  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
 }
-
-
 
 const Home = async ({ searchParams }: PageProps) => {
   const { userId } = await auth();
 
-  const pageParam = Array.isArray(searchParams?.page)
-    ? searchParams.page[0]
-    : searchParams?.page;
+  // ✅ Await searchParams since it's a Promise in Next.js 15+
+  const resolvedSearchParams = searchParams ? await searchParams : {};
 
-  const queryParam = Array.isArray(searchParams?.query)
-    ? searchParams.query[0]
-    : searchParams?.query;
+  const pageParam = Array.isArray(resolvedSearchParams?.page)
+    ? resolvedSearchParams.page[0]
+    : resolvedSearchParams?.page;
+
+  const queryParam = Array.isArray(resolvedSearchParams?.query)
+    ? resolvedSearchParams.query[0]
+    : resolvedSearchParams?.query;
 
   const page = pageParam ? parseInt(pageParam, 10) : 1;
   const searchQuery = queryParam || "";
@@ -42,7 +43,7 @@ const Home = async ({ searchParams }: PageProps) => {
         </h1>
 
         <p className="text-gray-700 max-w-md leading-relaxed">
-          Transform your imagination into stunning images using AI.  
+          Transform your imagination into stunning images using AI.
           Sign in to get started for free.
         </p>
 

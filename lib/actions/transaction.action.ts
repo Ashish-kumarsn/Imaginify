@@ -8,6 +8,23 @@ import { connectToDatabase } from "../database/mongoose";
 import Transaction from "../database/models/transaction.model";
 import { getUserByClerkId } from "./user.actions";
 
+// Add these interfaces
+interface CheckoutTransactionParams {
+  buyerId: string;
+  amount: number | string;
+  plan: string;
+  credits: number;
+}
+
+interface CreateTransactionParams {
+  stripeId: string;
+  amount: number;
+  plan: string;
+  credits: number;
+  buyerId: string;
+  createdAt?: Date;
+}
+
 // 1️⃣ Create Stripe Checkout Session
 export async function checkoutCredits(transaction: CheckoutTransactionParams) {
   try {

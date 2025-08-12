@@ -10,8 +10,17 @@ import { getImageById } from "@/lib/actions/image.actions";
 import { getImageSize } from "@/lib/utils";
 import { DeleteConfirmation } from "@/components/shared/DeleteConfirmation";
 
-const ImageDetails = async ({ params: { id } }: SearchParamProps) => {
-  const { userId } = auth();
+// ✅ Fixed interface for Next.js 15.3.4
+interface PageProps {
+  params: Promise<{ id: string }>;
+}
+
+const ImageDetails = async ({ params }: PageProps) => {
+  // ✅ Await params since it's a Promise in Next.js 15+
+  const resolvedParams = await params;
+  const { id } = resolvedParams;
+  
+  const { userId } = await auth();
 
   if (!id) {
     console.error("Missing image ID");

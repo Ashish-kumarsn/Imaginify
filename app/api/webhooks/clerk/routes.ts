@@ -1,5 +1,5 @@
 /* eslint-disable camelcase */
-import { clerkClient } from "@clerk/nextjs";
+import { clerkClient } from "@clerk/nextjs/server";
 import { WebhookEvent } from "@clerk/nextjs/server";
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
@@ -18,7 +18,7 @@ export async function POST(req: Request) {
     throw new Error("❌ Missing WEBHOOK_SECRET. Please set it in your .env or .env.local file.");
   }
 
-  const headerPayload = headers();
+  const headerPayload = await headers();
   const svix_id = headerPayload.get("svix-id");
   const svix_timestamp = headerPayload.get("svix-timestamp");
   const svix_signature = headerPayload.get("svix-signature");
@@ -50,6 +50,12 @@ export async function POST(req: Request) {
   const eventType = evt.type;
   const { id } = evt.data;
 
+  // Ensure id is defined
+  if (!id) {
+    console.error("❌ Missing user ID in event data");
+    return NextResponse.json({ error: "User ID missing" }, { status: 400 });
+  }
+
   switch (eventType) {
     case "user.created": {
       console.log("📥 Handling Clerk user.created");
@@ -76,11 +82,13 @@ export async function POST(req: Request) {
       const newUser = await createUser(user);
 
       if (newUser) {
-        await clerkClient.users.updateUserMetadata(id, {
+        const client = await clerkClient();
+        await client.users.updateUserMetadata(id, {
           publicMetadata: {
             userId: newUser._id,
           },
         });
+
         console.log("✅ User created and Clerk metadata updated:", newUser._id);
       }
 
@@ -98,8 +106,8 @@ export async function POST(req: Request) {
       } = evt.data;
 
       const updatedUser = await updateUser(id, {
-        firstName: first_name,
-        lastName: last_name,
+        firstName: first_name || undefined,
+        lastName: last_name || undefined,
         username: username || `user-${id}`,
         photo: image_url || "/assets/default-profile.png",
       });
@@ -124,5 +132,5 @@ export async function POST(req: Request) {
     }
   }
 
-  return new Response("Event received", { status: 200 });
+  return NextResponse.json({ message: "Event received" }, { status: 200 });
 }

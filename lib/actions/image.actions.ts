@@ -9,6 +9,20 @@ import { redirect } from "next/navigation";
 
 import { v2 as cloudinary } from 'cloudinary';
 
+import type { IImage, IImageInput } from "../database/models/image.model";
+
+interface AddImageParams {
+  image: IImageInput;  // Use input type here (no mongoose doc props)
+  userId: string;
+  path: string;
+}
+
+interface UpdateImageParams {
+  image: IImageInput & { _id: string }; // input plus _id for update
+  userId: string;
+  path: string;
+}
+
 const populateUser = (query: any) =>
   query.populate({
     path: "author",
@@ -43,7 +57,7 @@ export async function updateImage({ image, userId, path }: UpdateImageParams) {
       throw new Error("Unauthorized or image not found");
     }
 
-    const updatedImage = await Image.findByIdAndUpdate(imageToUpdate._id, image, {
+    const updatedImage = await Image.findByIdAndUpdate(image._id, image, {
       new: true,
     });
 

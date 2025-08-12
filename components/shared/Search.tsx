@@ -18,7 +18,7 @@ export const Search = () => {
 
       if (trimmedQuery) {
         const newUrl = formUrlQuery({
-          searchParams: searchParams.toString(),
+          searchParams: searchParams,
           key: "query",
           value: trimmedQuery,
         });
@@ -26,7 +26,7 @@ export const Search = () => {
         router.push(newUrl, { scroll: false });
       } else {
         const newUrl = removeKeysFromQuery({
-          searchParams: searchParams.toString(),
+          searchParams: searchParams,
           keysToRemove: ["query"],
         });
 

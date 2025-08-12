@@ -6,12 +6,17 @@ import { transformationTypes } from '@/constants';
 import { getUserById } from '@/lib/actions/user.actions';
 import { auth } from '@clerk/nextjs/server';
 import { redirect } from 'next/navigation';
-import { TransformationTypeKey, SearchParamProps } from '@/types';
+import { TransformationTypeKey } from '@/types';
 
-const AddTransformationTypePage = async (
-  { params }: { params: SearchParamProps['params'] }
-) => {
-  const type = params.type as TransformationTypeKey;
+// ✅ Fixed interface for Next.js 15.3.4
+interface PageProps {
+  params: Promise<{ type: string }>;
+}
+
+const AddTransformationTypePage = async ({ params }: PageProps) => {
+  // ✅ Await params since it's a Promise in Next.js 15+
+  const resolvedParams = await params;
+  const type = resolvedParams.type as TransformationTypeKey;
 
   const { userId } = await auth();
   if (!userId) redirect('/sign-in');

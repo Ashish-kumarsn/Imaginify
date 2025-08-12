@@ -4,6 +4,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { v2 as cloudinary } from "cloudinary";
 import { addImage } from "@/lib/actions/image.actions";
 import { auth } from "@clerk/nextjs/server";
+import type { IImageInput } from "../../../lib/database/models/image.model";
+import { Buffer } from "buffer"; // Import Buffer explicitly
 
 // Configure Cloudinary
 cloudinary.config({
@@ -14,7 +16,7 @@ cloudinary.config({
 });
 
 export async function POST(req: NextRequest) {
-  const { userId } = auth();
+  const { userId } = await auth();
   const { prompt } = await req.json();
 
   if (!userId || !prompt) {
@@ -50,7 +52,12 @@ export async function POST(req: NextRequest) {
     const buffer = Buffer.from(arrayBuffer);
 
     // Step 2: Upload to Cloudinary
-    const uploadResult = await new Promise<any>((resolve, reject) => {
+    const uploadResult = await new Promise<{
+      public_id: string;
+      secure_url: string;
+      width: number;
+      height: number;
+    }>((resolve, reject) => {
       cloudinary.uploader
         .upload_stream({ folder: "imaginify" }, (error, result) => {
           if (error || !result) return reject(error);
@@ -72,9 +79,9 @@ export async function POST(req: NextRequest) {
         tags: prompt
           .toLowerCase()
           .split(" ")
-          .filter((tag) => tag.trim().length > 0)
+          .filter((tag: string) => tag.trim().length > 0)
           .slice(0, 10),
-      },
+      } as IImageInput, // Cast to IImageInput explicitly
       userId,
       path: "/",
     });

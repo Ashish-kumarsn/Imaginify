@@ -6,6 +6,26 @@ import { connectToDatabase } from "../database/mongoose";
 import { handleError } from "../utils";
 import User from "../database/models/user.model";
 
+interface CreateUserParams {
+  clerkId: string;
+  email: string;
+  firstName?: string;
+  lastName?: string;
+  username?: string;
+  photo?: string;
+  creditBalance?: number;
+}
+
+interface UpdateUserParams {
+  firstName?: string;
+  lastName?: string;
+  username?: string;
+  photo?: string;
+  creditBalance?: number;
+  email?: string;
+}
+
+
 // ✅ CREATE a new user or return existing (checks both clerkId + email)
 export async function createUser(user: CreateUserParams) {
   try {

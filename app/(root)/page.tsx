@@ -2,17 +2,26 @@ import { Collection } from "@/components/shared/Collection";
 import { navLinks } from "@/constants";
 import { getUserImages } from "@/lib/actions/image.actions";
 import { getUserById } from "@/lib/actions/user.actions";
-import { auth } from "@clerk/nextjs/server";
+import { auth } from "@clerk/nextjs/server"; // ✅ Correct import for latest Clerk
 
-interface SearchParamProps {
-  searchParams: { [key: string]: string | undefined };
+// ✅ Fixed type for Next.js 15 App Router
+interface PageProps {
+  params?: Promise<any>;
+  searchParams?: { [key: string]: string | string[] | undefined };
 }
 
-const Home = async ({ searchParams }: SearchParamProps) => {
+
+
+const Home = async ({ searchParams }: PageProps) => {
   const { userId } = await auth();
 
-  const pageParam = searchParams.page;
-  const queryParam = searchParams.query;
+  const pageParam = Array.isArray(searchParams?.page)
+    ? searchParams.page[0]
+    : searchParams?.page;
+
+  const queryParam = Array.isArray(searchParams?.query)
+    ? searchParams.query[0]
+    : searchParams?.query;
 
   const page = pageParam ? parseInt(pageParam, 10) : 1;
   const searchQuery = queryParam || "";
@@ -58,17 +67,14 @@ const Home = async ({ searchParams }: SearchParamProps) => {
 
   return (
     <>
-      <section className="home pl-8"> {/* Added padding-left */}
+      <section className="home pl-8">
         <h1 className="home-heading text-orange-500">
           Unleash Your Creative Vision with Imaginify
         </h1>
 
         <ul className="flex-center w-full gap-16 mt-6">
           {navLinks.slice(1, 5).map((link) => (
-            <li
-              key={link.route}
-              className="flex-center flex-col gap-2 group"
-            >
+            <li key={link.route} className="flex-center flex-col gap-2 group">
               <a
                 href={link.route}
                 className="flex-center w-fit rounded-full bg-white p-4 shadow-md border border-orange-100 group-hover:bg-orange-50 transition"
@@ -89,7 +95,7 @@ const Home = async ({ searchParams }: SearchParamProps) => {
         </ul>
       </section>
 
-      <section className="sm:mt-12 pl-8"> {/* Added padding-left */}
+      <section className="sm:mt-12 pl-8">
         <Collection
           hasSearch={true}
           images={images?.data}
